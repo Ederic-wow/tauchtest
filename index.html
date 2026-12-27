@@ -13,7 +13,7 @@
 (async () => {
   const sag = x => { document.getElementById('t').textContent = x; };
   try {
-    let w = location.hash.slice(1);
+    let w = location.hash.slice(1).split('/')[0]; // hinter dem Strich steht der Raum, den liest das Spiel selbst
     try { if (w) localStorage.setItem('tauchtest', w); else w = localStorage.getItem('tauchtest') || ''; } catch (e) { /* ohne Speicher */ }
     if (!w) return sag('Diese Seite öffnet sich nur mit dem vollständigen Link.');
     if (!window.DecompressionStream || !(window.crypto && crypto.subtle)) return sag('Dein Browser ist zu alt. Nimm bitte ein aktuelles Chrome, Edge, Firefox oder Safari.');
