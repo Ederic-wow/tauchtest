@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Tauchtest</title>
+<style>html { background: #071013; color: #cfe3e4; font: 18px system-ui, sans-serif; } body { display: grid; place-items: center; min-height: 90vh; margin: 0 16px; text-align: center; }</style>
+</head>
+<body><p id="t">Wird geladen …</p>
+<script>
+(async () => {
+  const sag = x => { document.getElementById('t').textContent = x; };
+  try {
+    let w = location.hash.slice(1);
+    try { if (w) localStorage.setItem('tauchtest', w); else w = localStorage.getItem('tauchtest') || ''; } catch (e) { /* ohne Speicher */ }
+    if (!w) return sag('Diese Seite öffnet sich nur mit dem vollständigen Link.');
+    if (!window.DecompressionStream || !(window.crypto && crypto.subtle)) return sag('Dein Browser ist zu alt. Nimm bitte ein aktuelles Chrome, Edge, Firefox oder Safari.');
+    const r = await fetch('d.bin', { cache: 'no-cache' }); if (!r.ok) throw new Error('Netz');
+    const d = new Uint8Array(await r.arrayBuffer()), S = crypto.subtle, h = x => S.digest('SHA-256', new TextEncoder().encode(x + w));
+    const mac = await S.importKey('raw', await h('m'), { name: 'HMAC', hash: 'SHA-256' }, false, ['verify']);
+    if (!await S.verify('HMAC', mac, d.slice(0, 32), d.slice(32))) return sag('Der Link stimmt nicht oder ist veraltet. Frag nach dem neuen.');
+    const k = await S.importKey('raw', await h('e'), 'AES-CBC', false, ['decrypt']);
+    const z = await S.decrypt({ name: 'AES-CBC', iv: d.slice(32, 48) }, k, d.slice(48));
+    const html = await new Response(new Blob([z]).stream().pipeThrough(new DecompressionStream('gzip'))).text();
+    document.open(); document.write(html); document.close();
+  } catch (e) { sag('Das Laden hat nicht geklappt. Lade die Seite bitte neu.'); }
+})();
+</script>
+</body>
+</html>
